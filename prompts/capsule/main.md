@@ -321,13 +321,13 @@ Step 1 — Architecture and storage preparation (covered)
 - Review and prepare the Cloudinary adapter without coupling the Identity module to it.
 - Review environment configuration.
 
-Step 2 — User model and presenter (in process)
+Step 2 — User model and presenter (covered)
 
 - Update User.js.
 - Update user.presenter.js.
 - Preserve existing profile and preference behavior.
 
-Step 3 — Image upload infrastructure (in process)
+Step 3 — Image upload infrastructure (covered)
 
 - Install and configure file-type and Sharp
 - Refine Multer upload middleware
@@ -336,13 +336,13 @@ Step 3 — Image upload infrastructure (in process)
 - Establish storage upload and deletion operations.
 - Refine upload error handling.
 
-Step 4 — Avatar service and repository
+Step 4 — Avatar service and repository (covered)
 
 - Implement upload, external URL assignment and removal.
 - Implement safe replacement and cleanup behavior.
 - Keep account ownership enforced through req.user.\_id.
 
-Step 5 — Controllers, validators and routes
+Step 5 — Controllers, validators and routes (covered)
 
 - Extend AccountController.
 - Introduce avatar request validation.
@@ -350,7 +350,7 @@ Step 5 — Controllers, validators and routes
 - Retain the existing profile endpoint.
 - Verify standardized error handling.
 
-Step 6 — REST testing
+Step 6 — REST testing (covered)
 
 - Test profile updates.
 - Test valid and invalid uploads.

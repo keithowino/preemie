@@ -41,3 +41,9 @@ Start with configurable, in-memory rate limiting if the deployment is a single s
 The current files show that Preemie already has a suitable foundation for implementing these controls. We can preserve the existing Express middleware order, Zod-based environment validation, centralized error handling, and versioned API routes.
 
 My recommendation is to implement request-size protection first, test it, and then add rate limiting in a separate step. This keeps the changes small and makes failures easier to diagnose.
+
+---
+
+Right after i introduced `C:\software_develpment\1_projects\preemie\server\src\modules\identity\services\avatar.service.js`, the following was introduced as a concern: One important limitation to keep in mind: these operations protect the normal replacement sequence, but they do not yet serialize two simultaneous avatar changes for the same account. We can address that with conditional repository updates if we decide concurrent profile mutations need that stronger guarantee.
+
+---

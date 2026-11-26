@@ -1,0 +1,14 @@
+# https://anikotoapi.site/
+
+@seriesId = 9050
+
+###
+
+GET https://anikotoapi.site/recent-anime
+
+###
+
+GET https://anikotoapi.site/series/{{seriesId}}
+
+
+# <iframe src="https://megaplay.buzz/stream/s-2/9090/sub" width="100%" height="100%" frameborder="0" scrolling="no" allowfullscreen></iframe>

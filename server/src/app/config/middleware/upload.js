@@ -37,8 +37,10 @@ function fileFilter(req, file, callback) {
 }
 
 /**
- * Upload Middleware
- */
+|--------------------------------------------------
+| Multer middleware Instance
+|--------------------------------------------------
+*/
 const upload = multer({
 	storage,
 
@@ -46,7 +48,21 @@ const upload = multer({
 
 	limits: {
 		fileSize: MAX_FILE_SIZE,
+		files: 1,
+		fields: 0,
+		parts: 1,
 	},
 });
+
+/**
+ * --------------------------------------------------
+ * Avatar Upload Middleware
+ * --------------------------------------------------
+ *
+ * The multipart field must be named "avatar".
+ *
+ */
+
+export const uploadAvatar = upload.single("avatar");
 
 export default upload;

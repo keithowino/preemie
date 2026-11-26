@@ -1,0 +1,103 @@
+@baseUrl = http://localhost:5000/api/v1
+
+@accessTokenA = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiI2YWUwZDk1OGI0MmVhNzI5Yzk0NDA3OGUiLCJlbWFpbCI6ImRlc2lnbnNvbHV0aW9uczE2MjlAZ21haWwuY29tIiwic2lkIjoiNmIwOGE3YTcxYWRlOWZhYWMyM2JjZWYzIiwiaWF0IjoxNzk1NzI5MzE5LCJleHAiOjE3OTU4MTU3MTksImF1ZCI6InByZWVtaWUtdGhyZWUtY2xpZW50IiwiaXNzIjoicHJlZW1pZS10aHJlZSJ9.AvJTEvI3IMkHvzKL8QVwdClfFB5uhTjIQApoJLBicWk
+
+### Upload an avatar
+
+PUT {{baseUrl}}/auth/me/avatar
+Authorization: Bearer {{accessTokenA}}
+Content-Type: multipart/form-data; boundary=----PreemieAvatarBoundary
+
+------PreemieAvatarBoundary
+Content-Disposition: form-data; name="avatar"; filename="avatar.jpg"
+Content-Type: image/jpeg
+
+< ../test-assets/avatar.jpg
+------PreemieAvatarBoundary--
+
+### Set an external avatar URL
+
+PATCH {{baseUrl}}/auth/me/avatar
+Authorization: Bearer {{accessTokenA}}
+Content-Type: application/json
+
+{
+    "url": "https://example.com/images/avatar.jpg"
+}
+
+### Reject an HTTP avatar URL
+
+PATCH {{baseUrl}}/auth/me/avatar
+Authorization: Bearer {{accessTokenA}}
+Content-Type: application/json
+
+{
+    "url": "http://example.com/images/avatar.jpg"
+}
+
+### Reject an invalid avatar URL
+
+PATCH {{baseUrl}}/auth/me/avatar
+Authorization: Bearer {{accessTokenA}}
+Content-Type: application/json
+
+{
+    "url": "not-a-valid-url"
+}
+
+### Reject unexpected properties
+
+PATCH {{baseUrl}}/auth/me/avatar
+Authorization: Bearer {{accessTokenA}}
+Content-Type: application/json
+
+{
+    "url": "https://example.com/images/avatar.jpg",
+    "userId": "some-other-user-id"
+}
+
+### Remove the current avatar
+
+DELETE {{baseUrl}}/auth/me/avatar
+Authorization: Bearer {{accessTokenA}}
+
+### Reject an avatar upload without a file
+
+PUT {{baseUrl}}/auth/me/avatar
+Authorization: Bearer {{accessTokenA}}
+Content-Type: multipart/form-data; boundary=----PreemieAvatarBoundary
+
+------PreemieAvatarBoundary--
+
+### Reject an unsupported file type
+
+PUT {{baseUrl}}/auth/me/avatar
+Authorization: Bearer {{accessTokenA}}
+Content-Type: multipart/form-data; boundary=----PreemieAvatarBoundary
+
+------PreemieAvatarBoundary
+Content-Disposition: form-data; name="avatar"; filename="document.txt"
+Content-Type: text/plain
+
+< ./test-assets/document.txt
+------PreemieAvatarBoundary--
+
+### Reject a file whose contents are not an image
+
+PUT {{baseUrl}}/auth/me/avatar
+Authorization: Bearer {{accessTokenA}}
+Content-Type: multipart/form-data; boundary=----PreemieAvatarBoundary
+
+------PreemieAvatarBoundary
+Content-Disposition: form-data; name="avatar"; filename="fake-image.jpg"
+Content-Type: image/jpeg
+
+This is not an actual JPEG image.
+------PreemieAvatarBoundary--
+
+### Reject an unauthenticated avatar upload
+
+PUT {{baseUrl}}/auth/me/avatar
+Content-Type: multipart/form-data; boundary=----PreemieAvatarBoundary
+
+------PreemieAvatarBoundary--

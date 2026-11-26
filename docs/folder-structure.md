@@ -1,6 +1,6 @@
 # Preemie Folder Structure
 
-Generated on: 2026-11-08
+Generated on: 2026-11-25
 
 ```bash
 ├── client/
@@ -24,10 +24,11 @@ Generated on: 2026-11-08
 │   │   │   ├── custom/
 │   │   │   │   ├── layout/
 │   │   │   │   │   └── ScrollToTop.jsx
-│   │   │   │   └── workspace/
-│   │   │   │       ├── WorkspaceSidebar.jsx
-│   │   │   │       ├── WorkspaceTopBar.jsx
-│   │   │   │       └── WorkspaceUserMenu.jsx
+│   │   │   │   ├── workspace/
+│   │   │   │   │   ├── WorkspaceSidebar.jsx
+│   │   │   │   │   ├── WorkspaceTopBar.jsx
+│   │   │   │   │   └── WorkspaceUserMenu.jsx
+│   │   │   │   └── EmptyState.jsx
 │   │   │   ├── test/
 │   │   │   │   └── page.jsx
 │   │   │   ├── toast/
@@ -45,6 +46,10 @@ Generated on: 2026-11-08
 │   │   │   │   │   │   └── drop_down/
 │   │   │   │   │   │       └── ss/
 │   │   │   │   │   │           └── one.jsx
+│   │   │   │   │   ├── AppFooter.jsx
+│   │   │   │   │   ├── AppHeader.jsx
+│   │   │   │   │   ├── index.js
+│   │   │   │   │   ├── MarketingLayout.jsx
 │   │   │   │   │   └── WorkspaceLayout.jsx
 │   │   │   │   ├── typography/
 │   │   │   │   │   └── Text.jsx
@@ -98,7 +103,6 @@ Generated on: 2026-11-08
 │   │   │   │   │   │   ├── Heading.jsx
 │   │   │   │   │   │   └── index.js
 │   │   │   │   │   └── index.js
-│   │   │   │   ├── EmptyState.jsx
 │   │   │   │   └── index.js
 │   │   │   ├── index.js
 │   │   │   ├── MetaDataInsert.jsx
@@ -118,10 +122,6 @@ Generated on: 2026-11-08
 │   │   │   │   │   └── index.js
 │   │   │   │   └── index.js
 │   │   │   ├── gateway/
-│   │   │   │   ├── layouts/
-│   │   │   │   │   ├── AppFooter.jsx
-│   │   │   │   │   ├── AppHeader.jsx
-│   │   │   │   │   └── MarketingLayout.jsx
 │   │   │   │   ├── pages/
 │   │   │   │   │   ├── index.js
 │   │   │   │   │   └── LandingPage.jsx
@@ -136,6 +136,7 @@ Generated on: 2026-11-08
 │   │   │   │   │   ├── MobileNav.jsx
 │   │   │   │   │   └── StatusBot.jsx
 │   │   │   │   ├── layouts/
+│   │   │   │   │   ├── AccountLayout.jsx
 │   │   │   │   │   ├── AuthLayout.jsx
 │   │   │   │   │   └── index.js
 │   │   │   │   ├── pages/
@@ -241,13 +242,27 @@ Generated on: 2026-11-08
 │   │   │   ├── config/
 │   │   │   │   ├── middleware/
 │   │   │   │   │   ├── ideationRateLimiters.js
-│   │   │   │   │   └── index.js
+│   │   │   │   │   ├── index.js
+│   │   │   │   │   ├── upload.js
+│   │   │   │   │   └── validateImageContent.js
+│   │   │   │   ├── cloudinary.js
 │   │   │   │   ├── cors.js
 │   │   │   │   ├── env.js
 │   │   │   │   └── index.js
 │   │   │   ├── lib/
 │   │   │   │   ├── constants/
 │   │   │   │   │   ├── httpStatus.js
+│   │   │   │   │   ├── imageProvider.js
+│   │   │   │   │   ├── index.js
+│   │   │   │   │   ├── presenceStatus.js
+│   │   │   │   │   └── themeStatus.js
+│   │   │   │   ├── services/
+│   │   │   │   │   ├── imageStorage/
+│   │   │   │   │   │   ├── providers/
+│   │   │   │   │   │   │   ├── cloudinary.provider.js
+│   │   │   │   │   │   │   └── index.js
+│   │   │   │   │   │   ├── imageStorage.service.js
+│   │   │   │   │   │   └── index.js
 │   │   │   │   │   └── index.js
 │   │   │   │   ├── utils/
 │   │   │   │   │   ├── error/
@@ -255,7 +270,8 @@ Generated on: 2026-11-08
 │   │   │   │   │   │   ├── errorCodes.js
 │   │   │   │   │   │   ├── errorHandler.js
 │   │   │   │   │   │   ├── index.js
-│   │   │   │   │   │   └── notFound.js
+│   │   │   │   │   │   ├── notFound.js
+│   │   │   │   │   │   └── uploadErrorHandler.js
 │   │   │   │   │   ├── http/
 │   │   │   │   │   │   ├── index.js
 │   │   │   │   │   │   └── requestMetadata.js
@@ -303,6 +319,7 @@ Generated on: 2026-11-08
 │   │   │   │   └── index.js
 │   │   │   ├── identity/
 │   │   │   │   ├── controllers/
+│   │   │   │   │   ├── account.controller.js
 │   │   │   │   │   ├── auth.controller.js
 │   │   │   │   │   └── index.js
 │   │   │   │   ├── middleware/
@@ -331,6 +348,7 @@ Generated on: 2026-11-08
 │   │   │   │   │   ├── session.service.js
 │   │   │   │   │   └── tokenHasher.js
 │   │   │   │   ├── services/
+│   │   │   │   │   ├── account.service.js
 │   │   │   │   │   ├── auth.service.js
 │   │   │   │   │   └── index.js
 │   │   │   │   ├── validators/
@@ -338,12 +356,17 @@ Generated on: 2026-11-08
 │   │   │   │   │   ├── loginRequestSchema.js
 │   │   │   │   │   ├── logoutRequestSchema.js
 │   │   │   │   │   ├── refreshRequestSchema.js
-│   │   │   │   │   └── registerRequestSchema.js
+│   │   │   │   │   ├── registerRequestSchema.js
+│   │   │   │   │   ├── updatePreferencesRequestSchema.js
+│   │   │   │   │   ├── updatePresenceRequestSchema.js
+│   │   │   │   │   └── updateProfileRequestSchema.js
 │   │   │   │   └── index.js
 │   │   │   └── index.js
 │   │   └── index.js
 │   ├── tests/
 │   │   ├── rest/
+│   │   │   ├── account.rest
+│   │   │   ├── anime_api_test.rest
 │   │   │   ├── auth.rest
 │   │   │   ├── ideation.rest
 │   │   │   └── system.rest

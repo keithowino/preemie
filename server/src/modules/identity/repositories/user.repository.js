@@ -72,6 +72,40 @@ async function updatePresence(userId, presenceData) {
 	);
 }
 
+async function updateAvatar(userId, avatar) {
+	return User.findOneAndUpdate(
+		{
+			_id: userId,
+		},
+		{
+			$set: {
+				avatar,
+			},
+		},
+		{
+			returnDocument: "after",
+			runValidators: true,
+		},
+	);
+}
+
+async function removeAvatar(userId) {
+	return User.findOneAndUpdate(
+		{
+			_id: userId,
+		},
+		{
+			$unset: {
+				avatar: 1,
+			},
+		},
+		{
+			returnDocument: "after",
+			runValidators: true,
+		},
+	);
+}
+
 export default {
 	create,
 	findById,
@@ -80,4 +114,6 @@ export default {
 	updateProfile,
 	updatePreferences,
 	updatePresence,
+	updateAvatar,
+	removeAvatar,
 };

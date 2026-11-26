@@ -6,52 +6,44 @@ import ErrorCodes from "./errorCodes.js";
 import { HTTP_STATUS } from "../../constants/index.js";
 
 export default function uploadErrorHandler(error, req, res, next) {
-	if (error instanceof multer.MulterError) {
-		switch (error.code) {
-			case "LIMIT_FILE_SIZE":
-				return next(
-					new AppError(
-						"Image size must not exceed 5 MB.",
-						HTTP_STATUS.BAD_REQUEST,
-						ErrorCodes.VALIDATION_ERROR,
-					),
-				);
-
-			case "LIMIT_UNEXPECTED_FILE":
-				return next(
-					new AppError(
-						"Unexpected upload field.",
-						HTTP_STATUS.BAD_REQUEST,
-						ErrorCodes.VALIDATION_ERROR,
-					),
-				);
-
-			default:
-				return next(
-					new AppError(
-						error.message,
-						HTTP_STATUS.BAD_REQUEST,
-						ErrorCodes.VALIDATION_ERROR,
-					),
-				);
-		}
+	if (!(error instanceof multer.MulterError)) {
+		return next(error);
 	}
 
-	/**
-	 * Keep this commented block for fallback purposes until further notice.
-	 */
-	// if (
-	// 	error.message?.includes("Invalid image") ||
-	// 	error.message?.includes("image file")
-	// ) {
-	// 	return next(
-	// 		new AppError(
-	// 			"Only image files are allowed.",
-	// 			HTTP_STATUS.BAD_REQUEST,
-	// 			ErrorCodes.VALIDATION_ERROR,
-	// 		),
-	// 	);
-	// }
+	let message;
 
-	next(error);
+	switch (error.code) {
+		case "LIMIT_FILE_SIZE":
+			message = "Image size must not exceed 5 MB.";
+			break;
+
+		case "LIMIT_FILE_COUNT":
+			message = "Only one image can be uploaded at a time.";
+			break;
+
+		case "LIMIT_UNEXPECTED_FILE":
+			message = 'The upload field must be named "avatar".';
+			break;
+
+		case "LIMIT_FIELD_COUNT":
+		case "LIMIT_PART_COUNT":
+			message = "Invalid multipart upload structure.";
+			break;
+
+		case "LIMIT_FIELD_KEY":
+		case "LIMIT_FIELD_VALUE":
+			message = "Invalid multipart field.";
+			break;
+
+		default:
+			message = "The image upload request is invalid.";
+	}
+
+	return next(
+		new AppError(
+			message,
+			HTTP_STATUS.BAD_REQUEST,
+			ErrorCodes.VALIDATION_ERROR,
+		),
+	);
 }

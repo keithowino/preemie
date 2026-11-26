@@ -102,12 +102,25 @@ export function createImageStorageService({ provider, providerName }) {
 	/**
 	 * Delete User Avatar
 	 */
-	async function deleteUserAvatarImage({ storageKey }) {
-		if (!storageKey) {
+	// async function deleteUserAvatarImage({ storageKey }) {
+	// 	if (!storageKey) {
+	// 		return;
+	// 	}
+
+	// 	return provider.destroy(storageKey);
+	// }
+	async function deleteUserAvatarImage({ storage }) {
+		if (!storage?.key) {
 			return;
 		}
 
-		return provider.destroy(storageKey);
+		if (storage.provider !== providerName) {
+			throw new Error(
+				`Cannot delete avatar: storage provider "${storage.provider}" does not match the configured provider "${providerName}".`,
+			);
+		}
+
+		return provider.destroy(storage.key);
 	}
 
 	return {
