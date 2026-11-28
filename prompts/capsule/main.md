@@ -144,7 +144,7 @@ We must secure the backend independently.
 - Implement deletion of owned ideations.
 - Prevent users from accessing another user's generations.
 
-### Stage 3 — Backend account preferences
+### Stage 3 — Backend account preferences (partially covered) Important a revisit would be needed.
 
 - Introduce persistent application preferences.
 - Move theme preference from local-only state into the account.
@@ -179,7 +179,7 @@ We must secure the backend independently.
 4. REST testing. (covered)
 5. Frontend integration: update theme state from the backend and restore it during authentication bootstrap.
 
-### Stage 4 — Backend profile management and avatar
+### Stage 4 — Backend profile management and avatar (covered)
 
 - Manage contact information.
 - Support avatar URL and or image uploads.
@@ -229,17 +229,6 @@ We must secure the backend independently.
 - Git commit the completed work.
 
 ## Implementation sequence: where we begin
-
-```bash
-One decision before we implement avatar uploads
-Since avatar uploads introduce external storage infrastructure, I would like to settle the intended storage approach before we reach Stage 4.
-
-Would you prefer to initially support external image URLs and introduce actual image uploads later, or should we implement both capabilities in this phase?
-
-My recommendation is to implement both, but keep the storage provider behind a dedicated service so that we can change providers without restructuring the identity domain.
-```
-
----
 
 We should distinguish these two concepts:
 

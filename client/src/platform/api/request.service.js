@@ -13,14 +13,12 @@ class RequestService {
 		return response.data;
 	}
 
-	// Not queried yet.
 	async put(url, body = {}, config = {}) {
 		const response = await apiClient.put(url, body, config);
 
 		return response.data;
 	}
 
-	// Not queried yet.
 	async patch(url, body = {}, config = {}) {
 		const response = await apiClient.patch(url, body, config);
 

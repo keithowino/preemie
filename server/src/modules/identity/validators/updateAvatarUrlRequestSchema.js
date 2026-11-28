@@ -7,6 +7,7 @@ const updateAvatarUrlRequestSchema = z
 			.trim()
 			.min(1, "Avatar URL is required.")
 			.max(2048, "Avatar URL is too long.")
+			.pipe(z.url("Please provide a valid avatar URL."))
 			.refine(
 				(value) => {
 					try {

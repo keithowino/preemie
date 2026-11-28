@@ -1278,3 +1278,49 @@ export default function ProfileDropdown({
 ```
 
 ---
+
+## Frontend functionality that remains
+
+The current Stage 5 objectives can be organized into five implementation areas.
+
+| Area                           | Current state             | Required outcome                                     |
+| ------------------------------ | ------------------------- | ---------------------------------------------------- |
+| Identity services and provider | Partially implemented     | Expose account operations and synchronize user state |
+| Profile management             | Placeholder page          | Editable profile and avatar                          |
+| Preferences                    | Placeholder page          | Persisted account settings                           |
+| Theme and presence             | Local theme; local status | Backend synchronization                              |
+| Account menus                  | Partially implemented     | Display and manage actual account information        |
+
+## Stage 5 implementation roadmap
+
+1. Step 1 — Extend identity services (covered)
+
+    Add the frontend API methods for profile, avatar, preferences, and presence.
+
+    Preserve the existing request abstraction.
+
+2. Step 2 — Update IdentityProvider (covered)
+
+    Expose account-management operations and synchronize the authenticated user after successful updates.
+
+3. Step 3 — Integrate account preferences and theme
+
+    Load persisted preferences, reconcile them with the existing ThemeProvider, and support system theme locally.
+
+4. Step 4 — Implement ProfilePage
+
+    Introduce profile editing and avatar management.
+
+5. Step 5 — Implement AccountSettingsPage
+
+    Connect account settings to persisted preferences.
+
+6. Step 6 — Integrate presence and account menus
+
+    Update AccountMenu and WorkspaceUserMenu to use the shared identity state.
+
+7. Step 7 — Frontend integration testing
+
+    Verify persistence, synchronization, authentication behavior, error handling, and account isolation.
+
+---

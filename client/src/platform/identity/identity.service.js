@@ -152,6 +152,119 @@ export async function me() {
 }
 
 /**
+ * Updates the authenticated user's profile.
+ *
+ * @param {object} payload - Profile fields to update.
+ * @returns {Promise<object>} The updated user profile.
+ */
+export async function updateProfile(payload) {
+	const response = await request.patch("/auth/me", payload);
+
+	return getResponseData(response, "profile update");
+}
+
+/**
+ * Uploads a profile avatar.
+ *
+ * The backend expects the uploaded file under the multipart field "avatar".
+ *
+ * @param {File} file - The image file to upload.
+ * @returns {Promise<object>} The updated user profile.
+ */
+export async function uploadAvatar(file) {
+	if (!file) {
+		throw new ApiError("An avatar image file is required.", {
+			code: "INVALID_INPUT",
+		});
+	}
+
+	const formData = new FormData();
+
+	formData.append("avatar", file);
+
+	const response = await request.put("/auth/me/avatar", formData);
+
+	return getResponseData(response, "avatar upload");
+}
+
+/**
+ * Sets an external HTTPS avatar URL.
+ *
+ * @param {string} url - The external avatar URL.
+ * @returns {Promise<object>} The updated user profile.
+ */
+export async function updateAvatarUrl(url) {
+	if (typeof url !== "string" || !url.trim()) {
+		throw new ApiError("A valid avatar URL is required.", {
+			code: "INVALID_INPUT",
+		});
+	}
+
+	const response = await request.patch("/auth/me/avatar", {
+		url: url.trim(),
+	});
+
+	return getResponseData(response, "avatar URL update");
+}
+
+/**
+ * Removes the authenticated user's current avatar.
+ *
+ * @returns {Promise<object>} The updated user profile.
+ */
+export async function removeAvatar() {
+	const response = await request.delete("/auth/me/avatar");
+
+	return getResponseData(response, "avatar removal");
+}
+
+/**
+ * Retrieves the authenticated user's preferences.
+ *
+ * @returns {Promise<object>} Account preferences.
+ */
+export async function getPreferences() {
+	const response = await request.get("/auth/preferences");
+
+	return getResponseData(response, "preferences retrieval");
+}
+
+/**
+ * Updates the authenticated user's preferences.
+ *
+ * @param {object} payload - Preference fields to update.
+ * @returns {Promise<object>} Updated account preferences.
+ */
+export async function updatePreferences(payload) {
+	const response = await request.patch("/auth/preferences", payload);
+
+	return getResponseData(response, "preferences update");
+}
+
+/**
+ * Retrieves the authenticated user's presence.
+ *
+ * @returns {Promise<object>} Account presence.
+ */
+export async function getPresence() {
+	const response = await request.get("/auth/presence");
+
+	return getResponseData(response, "presence retrieval");
+}
+
+/**
+ * Updates the authenticated user's presence.
+ *
+ * @param {object} payload - Presence fields to update.
+ * @returns {Promise<object>} Updated account presence.
+ */
+export async function updatePresence(payload) {
+	const response = await request.patch("/auth/presence", payload);
+
+	return getResponseData(response, "presence update");
+}
+
+/**
  * Retrieves all active sessions belonging to the authenticated user.
  *
  * @returns {Promise<Array<object>>} Active session records.
@@ -223,6 +336,24 @@ const identityService = {
 	logout,
 	me,
 	register,
+
+	/** Profile */
+	updateProfile,
+
+	/** Avatar */
+	uploadAvatar,
+	updateAvatarUrl,
+	removeAvatar,
+
+	/** Preferences */
+	getPreferences,
+	updatePreferences,
+
+	/** Presence */
+	getPresence,
+	updatePresence,
+
+	/** Sessions */
 	sessions,
 	revokeSession,
 	revokeOtherSessions,

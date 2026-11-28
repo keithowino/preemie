@@ -45,14 +45,15 @@ import { displayName, getInitials, HoldToSignOut } from "../utils/index.js";
  * those.
  */
 export default function AccountMenu({ onSignOut }) {
-	const { user } = useIdentity();
-	const { theme, setTheme } = useTheme();
+	const { user, updatePreferences, preferences } = useIdentity();
+	const { theme } = useTheme();
+	// const { theme, setTheme } = useTheme();
 
 	// -----------------------------------------------------------------------
 	// Status
 	//
-	// TODO: Status is local state for now. When the backend exposes
-	// `PATCH /auth/me { status }`, this becomes:
+	// TODO: Status is local state for now. When the backend exposes an endpoint similar to:
+	// `PATCH /auth/me { status }`, this could become something like:
 	//
 	//   const [status, setStatus] = useState(user.status ?? "online");
 	//   const setStatus = useCallback(async (next) => {
@@ -67,6 +68,18 @@ export default function AccountMenu({ onSignOut }) {
 	const [status, setStatus] = useState("online");
 
 	const initials = getInitials(user);
+
+	const handleThemeChange = async (nextTheme) => {
+		try {
+			await updatePreferences({
+				appearance: {
+					theme: nextTheme,
+				},
+			});
+		} catch (error) {
+			console.error("Failed to update theme preference:", error);
+		}
+	};
 
 	return (
 		<DropdownMenu>
@@ -153,7 +166,11 @@ export default function AccountMenu({ onSignOut }) {
 				<DropdownMenuSeparator />
 
 				{/* Theme */}
-				<DropdownMenuRadioGroup value={theme} onValueChange={setTheme}>
+				{/* <DropdownMenuRadioGroup value={theme} onValueChange={setTheme}> */}
+				<DropdownMenuRadioGroup
+					value={preferences?.appearance?.theme ?? theme}
+					onValueChange={handleThemeChange}
+				>
 					<DropdownMenuLabel>Theme</DropdownMenuLabel>
 
 					<DropdownMenuRadioItem value="light">

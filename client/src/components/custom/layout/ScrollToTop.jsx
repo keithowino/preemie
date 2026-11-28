@@ -12,7 +12,7 @@ const getHashId = (hash) => {
 };
 
 export default function ScrollToTop() {
-	const { pathname, hash } = useLocation();
+	const { pathname, hash, search } = useLocation();
 	const navigationType = useNavigationType();
 
 	useEffect(() => {
@@ -29,7 +29,7 @@ export default function ScrollToTop() {
 		}
 
 		window.scrollTo({ top: 0, left: 0, behavior: "instant" });
-	}, [pathname, hash, navigationType]);
+	}, [pathname, search, hash, navigationType]);
 
 	return null;
 }

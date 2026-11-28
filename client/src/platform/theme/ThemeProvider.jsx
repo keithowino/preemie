@@ -1,22 +1,23 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import ThemeContext from "./ThemeContext.jsx";
-
-/**
- * Local theme state, persisted to localStorage and reflected as the
- * `dark` class on <html>.
- *
- * TODO: Handle "system" properly — react to `prefers-color-scheme`
- * changes while the page is open, not only at mount.
- */
+import { isValidTheme } from "@/lib/utils.js";
 
 function readStoredTheme(storageKey, defaultTheme) {
 	if (typeof window === "undefined") {
-		return "system";
+		return isValidTheme(defaultTheme) ? defaultTheme : "system";
 	}
-	const stored = window.localStorage.getItem(storageKey);
-	return stored === "light" || stored === "dark" || stored === "system"
-		? stored
-		: defaultTheme;
+
+	try {
+		const stored = window.localStorage.getItem(storageKey);
+
+		if (isValidTheme(stored)) {
+			return stored;
+		}
+	} catch {
+		// Local storage may be unavailable in restricted browser contexts.
+	}
+
+	return isValidTheme(defaultTheme) ? defaultTheme : "system";
 }
 
 export function ThemeProvider({
@@ -25,36 +26,78 @@ export function ThemeProvider({
 	storageKey = "preemie-ui-theme",
 	...props
 }) {
-	const [theme, setTheme] = useState(
+	const [theme, setThemeState] = useState(() =>
 		readStoredTheme(storageKey, defaultTheme),
 	);
 
+	/**
+	 * Applies the selected theme to local state and local storage.
+	 *
+	 * The selected value may be "system"; the resolved light/dark
+	 * value is applied separately by the theme effect.
+	 */
+	const setTheme = useCallback(
+		(nextTheme) => {
+			if (!isValidTheme(nextTheme)) {
+				throw new Error(
+					'Invalid theme. Expected "light", "dark", or "system".',
+				);
+			}
+
+			try {
+				window.localStorage.setItem(storageKey, nextTheme);
+			} catch {
+				// Theme selection should still work if storage is unavailable.
+			}
+
+			setThemeState(nextTheme);
+		},
+		[storageKey],
+	);
+
+	/**
+	 * Applies the selected theme to the document.
+	 *
+	 * When "system" is selected, subscribe to operating-system
+	 * colour-scheme changes so the interface updates immediately.
+	 */
 	useEffect(() => {
 		const root = window.document.documentElement;
+		const mediaQuery = window.matchMedia("(prefers-color-scheme: dark)");
 
-		root.classList.remove("light", "dark");
+		const applyTheme = () => {
+			root.classList.remove("light", "dark");
 
-		if (theme === "system") {
-			const systemTheme = window.matchMedia(
-				"(prefers-color-scheme: dark)",
-			).matches
-				? "dark"
-				: "light";
+			const resolvedTheme =
+				theme === "system"
+					? mediaQuery.matches
+						? "dark"
+						: "light"
+					: theme;
 
-			root.classList.add(systemTheme);
-			return;
+			root.classList.add(resolvedTheme);
+		};
+
+		applyTheme();
+
+		if (theme !== "system") {
+			return undefined;
 		}
 
-		root.classList.add(theme);
+		mediaQuery.addEventListener("change", applyTheme);
+
+		return () => {
+			mediaQuery.removeEventListener("change", applyTheme);
+		};
 	}, [theme]);
 
-	const value = {
-		theme,
-		setTheme: (theme) => {
-			localStorage.setItem(storageKey, theme);
-			setTheme(theme);
-		},
-	};
+	const value = useMemo(
+		() => ({
+			theme,
+			setTheme,
+		}),
+		[theme, setTheme],
+	);
 
 	return (
 		<ThemeContext.Provider {...props} value={value}>

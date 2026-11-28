@@ -2,7 +2,7 @@
 
 @emailA = designsolutions1629@gmail.com
 @passwordA = keith@1234
-@accessTokenA = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiI2YWUwZDk1OGI0MmVhNzI5Yzk0NDA3OGUiLCJlbWFpbCI6ImRlc2lnbnNvbHV0aW9uczE2MjlAZ21haWwuY29tIiwic2lkIjoiNmIwOGE3YTcxYWRlOWZhYWMyM2JjZWYzIiwiaWF0IjoxNzk1NzI5MzE5LCJleHAiOjE3OTU4MTU3MTksImF1ZCI6InByZWVtaWUtdGhyZWUtY2xpZW50IiwiaXNzIjoicHJlZW1pZS10aHJlZSJ9.AvJTEvI3IMkHvzKL8QVwdClfFB5uhTjIQApoJLBicWk
+@accessTokenA = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiI2YWUwZDk1OGI0MmVhNzI5Yzk0NDA3OGUiLCJlbWFpbCI6ImRlc2lnbnNvbHV0aW9uczE2MjlAZ21haWwuY29tIiwic2lkIjoiNmIwYTFjMDQzYTE3YWEzZTdmMjdkODE2IiwiaWF0IjoxNzk1ODI0NjQ0LCJleHAiOjE3OTU5MTEwNDQsImF1ZCI6InByZWVtaWUtdGhyZWUtY2xpZW50IiwiaXNzIjoicHJlZW1pZS10aHJlZSJ9.zaddvIOru0N3VmryNHP9Q5e1b1p7alBUryQ_v0rXB8Q
 
 @emailB = rembo1234@gmail.com
 @passwordB = rembo@1234
@@ -22,7 +22,7 @@ Content-Type: application/json
 
 {
     "appearance": {
-        "theme": "dark"
+        "theme": "system"
     }
 }
 
@@ -34,7 +34,7 @@ Content-Type: application/json
 
 {
     "appearance": {
-        "theme": "blue"
+        "theme": "system"
     }
 }
 
@@ -50,6 +50,6 @@ Authorization: Bearer {{accessTokenA}}
 Content-Type: application/json
 
 {
-    "status": "busy"
+    "status": "away"
 }
 

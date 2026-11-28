@@ -8,6 +8,9 @@ import { sessionManager } from "../session/index.js";
 
 import apiClient from "../api/apiClient.js";
 import { refreshSession } from "../api/sessionRefresh.js";
+import { isValidTheme } from "@/lib/utils.js";
+
+import { useTheme } from "../theme/index.js";
 
 /**
  * #### Why we are not implementing refresh yet
@@ -25,7 +28,90 @@ export function IdentityProvider({ children }) {
 	const [isLoadingSessions, setIsLoadingSessions] = useState(false);
 	const [sessionsError, setSessionsError] = useState(null);
 
+	const [preferences, setPreferences] = useState(null);
+	const [isLoadingPreferences, setIsLoadingPreferences] = useState(false);
+
+	const { setTheme } = useTheme();
+
+	const [presence, setPresence] = useState(null);
+	const [isLoadingPresence, setIsLoadingPresence] = useState(false);
+
 	const isAuthenticated = user !== null;
+
+	/**
+	 * Synchronizes the authenticated user with an updated user object
+	 * returned by the backend.
+	 *
+	 * @param {object} updatedUser
+	 * @returns {object} Updated user.
+	 */
+	const synchronizeUser = useCallback((updatedUser) => {
+		if (
+			!updatedUser ||
+			typeof updatedUser !== "object" ||
+			Array.isArray(updatedUser)
+		) {
+			throw new Error("The server returned an invalid user object.");
+		}
+
+		setUser((currentUser) =>
+			currentUser ? { ...currentUser, ...updatedUser } : updatedUser,
+		);
+
+		return updatedUser;
+	}, []);
+
+	/**
+	 * Synchronizes an account-specific value in both its dedicated
+	 * provider state and the authenticated user object.
+	 *
+	 * @param {"preferences"|"presence"} key
+	 * @param {object} value
+	 */
+	const synchronizeAccountState = useCallback((key, value) => {
+		if (!value || typeof value !== "object" || Array.isArray(value)) {
+			throw new Error(`The server returned invalid ${key} data.`);
+		}
+
+		if (key === "preferences") {
+			setPreferences(value);
+		}
+
+		if (key === "presence") {
+			setPresence(value);
+		}
+
+		setUser((currentUser) =>
+			currentUser ? { ...currentUser, [key]: value } : currentUser,
+		);
+
+		return value;
+	}, []);
+
+	/**
+	 * Retrieves the authenticated user's preferences.
+	 *
+	 * @returns {Promise<object>}
+	 */
+	const loadPreferences = useCallback(async () => {
+		setIsLoadingPreferences(true);
+
+		try {
+			const result = await identityService.getPreferences();
+
+			synchronizeAccountState("preferences", result);
+
+			const savedTheme = result?.appearance?.theme;
+
+			if (isValidTheme(savedTheme)) {
+				setTheme(savedTheme);
+			}
+
+			return result;
+		} finally {
+			setIsLoadingPreferences(false);
+		}
+	}, [setTheme, synchronizeAccountState]);
 
 	const restoreSession = useCallback(async () => {
 		setIsLoading(true);
@@ -34,6 +120,10 @@ export function IdentityProvider({ children }) {
 			if (!sessionManager.hasAccessToken()) {
 				if (!sessionManager.hasRefreshToken()) {
 					setUser(null);
+
+					setPreferences(null);
+					setPresence(null);
+
 					return;
 				}
 
@@ -46,6 +136,12 @@ export function IdentityProvider({ children }) {
 			const currentUser = await identityService.me();
 
 			setUser(currentUser);
+
+			/**
+			 * Preference loading must not invalidate an otherwise valid
+			 * authenticated session if the preferences request fails.
+			 */
+			await loadPreferences().catch(() => null);
 		} catch (error) {
 			const status = error?.status ?? error?.response?.status;
 
@@ -58,10 +154,13 @@ export function IdentityProvider({ children }) {
 			}
 
 			setUser(null);
+
+			setPreferences(null);
+			setPresence(null);
 		} finally {
 			setIsLoading(false);
 		}
-	}, []);
+	}, [loadPreferences]);
 
 	useEffect(() => {
 		restoreSession();
@@ -73,6 +172,9 @@ export function IdentityProvider({ children }) {
 				setUser(null);
 				setSessions([]);
 				setSessionsError(null);
+
+				setPreferences(null);
+				setPresence(null);
 			}
 		});
 	}, []);
@@ -92,27 +194,45 @@ export function IdentityProvider({ children }) {
 	 * @param {object} result - Authentication response data.
 	 * @returns {Promise<object>} The authenticated user's profile.
 	 */
-	const completeAuthentication = useCallback(async (result) => {
-		try {
-			sessionManager.saveSession({
-				accessToken: result.accessToken,
-				refreshToken: result.refreshToken,
-			});
+	const completeAuthentication = useCallback(
+		async (result) => {
+			try {
+				setUser(null);
 
-			const authenticatedUser = await identityService.me();
+				setPreferences(null);
+				setPresence(null);
 
-			setUser(authenticatedUser);
+				sessionManager.saveSession({
+					accessToken: result.accessToken,
+					refreshToken: result.refreshToken,
+				});
 
-			return authenticatedUser;
-		} catch (error) {
-			sessionManager.clearSession();
-			setUser(null);
+				const authenticatedUser = await identityService.me();
 
-			throw error;
-		} finally {
-			setIsLoading(false);
-		}
-	}, []);
+				setUser(authenticatedUser);
+
+				/**
+				 * Load persisted preferences after authentication.
+				 * A preference-loading failure should not invalidate login.
+				 */
+				await loadPreferences().catch(() => null);
+
+				return authenticatedUser;
+			} catch (error) {
+				sessionManager.clearSession();
+
+				setUser(null);
+
+				setPreferences(null);
+				setPresence(null);
+
+				throw error;
+			} finally {
+				setIsLoading(false);
+			}
+		},
+		[loadPreferences],
+	);
 
 	/**
 	 * Authenticates an existing user.
@@ -154,8 +274,152 @@ export function IdentityProvider({ children }) {
 			setUser(null);
 			setSessions([]);
 			setSessionsError(null);
+
+			setPreferences(null);
+			setPresence(null);
 		}
 	}, []);
+
+	/**
+	|--------------------------------------------------
+	| Profile management
+	|--------------------------------------------------
+	*/
+
+	/**
+	 * Updates the authenticated user's profile.
+	 *
+	 * @param {object} command
+	 * @returns {Promise<object>}
+	 */
+	const updateProfile = useCallback(
+		async (command) => {
+			const updatedUser = await identityService.updateProfile(command);
+
+			return synchronizeUser(updatedUser);
+		},
+		[synchronizeUser],
+	);
+
+	/**
+	|--------------------------------------------------
+	| Avatar management
+	|--------------------------------------------------
+	*/
+
+	/**
+	 * Uploads a new avatar for the authenticated user.
+	 *
+	 * @param {File} file
+	 * @returns {Promise<object>}
+	 */
+	const uploadAvatar = useCallback(
+		async (file) => {
+			const updatedUser = await identityService.uploadAvatar(file);
+
+			return synchronizeUser(updatedUser);
+		},
+		[synchronizeUser],
+	);
+
+	/**
+	 * Sets an external avatar URL for the authenticated user.
+	 *
+	 * @param {string} url
+	 * @returns {Promise<object>}
+	 */
+	const updateAvatarUrl = useCallback(
+		async (url) => {
+			const updatedUser = await identityService.updateAvatarUrl(url);
+
+			return synchronizeUser(updatedUser);
+		},
+		[synchronizeUser],
+	);
+
+	/**
+	 * Removes the authenticated user's avatar.
+	 *
+	 * @returns {Promise<object>}
+	 */
+	const removeAvatar = useCallback(async () => {
+		const updatedUser = await identityService.removeAvatar();
+
+		return synchronizeUser(updatedUser);
+	}, [synchronizeUser]);
+
+	/**
+	|--------------------------------------------------
+	| Preferences management
+	|--------------------------------------------------
+	*/
+
+	/**
+	 * Updates the authenticated user's preferences.
+	 *
+	 * @param {object} command
+	 * @returns {Promise<object>}
+	 */
+	const updatePreferences = useCallback(
+		async (command) => {
+			const result = await identityService.updatePreferences(command);
+
+			synchronizeAccountState("preferences", result);
+
+			const savedTheme = result?.appearance?.theme;
+
+			if (isValidTheme(savedTheme)) {
+				setTheme(savedTheme);
+			}
+
+			return result;
+		},
+		[setTheme, synchronizeAccountState],
+	);
+
+	/**
+	|--------------------------------------------------
+	| Presence management
+	|--------------------------------------------------
+	*/
+
+	/**
+	 * Retrieves the authenticated user's presence information.
+	 *
+	 * @returns {Promise<object>}
+	 */
+	const loadPresence = useCallback(async () => {
+		setIsLoadingPresence(true);
+
+		try {
+			const result = await identityService.getPresence();
+
+			return synchronizeAccountState("presence", result);
+		} finally {
+			setIsLoadingPresence(false);
+		}
+	}, [synchronizeAccountState]);
+
+	/**
+	 * Updates the authenticated user's presence information.
+	 *
+	 * @param {object} command
+	 * @returns {Promise<object>}
+	 */
+	const updatePresence = useCallback(
+		async (command) => {
+			const result = await identityService.updatePresence(command);
+
+			return synchronizeAccountState("presence", result);
+		},
+		[synchronizeAccountState],
+	);
+
+	/**
+	|--------------------------------------------------
+	| Session management
+	|--------------------------------------------------
+	*/
 
 	/**
 	 * Retrieves the authenticated user's active sessions.
@@ -217,18 +481,45 @@ export function IdentityProvider({ children }) {
 		await loadSessions();
 	}, [loadSessions]);
 
+	/**
+	|--------------------------------------------------
+	| Context value
+	|--------------------------------------------------
+	*/
+
 	const value = useMemo(
 		() => ({
 			user,
 			isLoading,
 			isAuthenticated,
+
 			sessions,
 			isLoadingSessions,
 			sessionsError,
+
+			preferences,
+			isLoadingPreferences,
+
+			presence,
+			isLoadingPresence,
+
 			login,
 			register,
 			logout,
 			restoreSession,
+
+			updateProfile,
+
+			uploadAvatar,
+			updateAvatarUrl,
+			removeAvatar,
+
+			loadPreferences,
+			updatePreferences,
+
+			loadPresence,
+			updatePresence,
+
 			loadSessions,
 			revokeSession,
 			revokeOtherSessions,
@@ -240,10 +531,22 @@ export function IdentityProvider({ children }) {
 			sessions,
 			isLoadingSessions,
 			sessionsError,
+			preferences,
+			isLoadingPreferences,
+			presence,
+			isLoadingPresence,
 			login,
 			register,
 			logout,
 			restoreSession,
+			updateProfile,
+			uploadAvatar,
+			updateAvatarUrl,
+			removeAvatar,
+			loadPreferences,
+			updatePreferences,
+			loadPresence,
+			updatePresence,
 			loadSessions,
 			revokeSession,
 			revokeOtherSessions,

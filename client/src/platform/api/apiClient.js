@@ -20,7 +20,18 @@ const apiClient = axios.create({
 
 	headers: {
 		Accept: "application/json",
-		"Content-Type": "application/json",
+		/**
+		|--------------------------------------------------
+		|
+		| "Content-Type": "application/json",
+		|
+		| This establishes JSON as the default content type. 
+		| When sending FormData, we need to ensure Axios does 
+		| not retain that JSON header. Therefore, GPT - 
+		| recommend removing it and allowing Axios to determine 
+		| it from the request body.
+		|--------------------------------------------------
+		*/
 	},
 
 	responseType: "json",
