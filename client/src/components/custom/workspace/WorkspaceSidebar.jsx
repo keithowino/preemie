@@ -45,6 +45,8 @@ import {
 	DropdownMenuSeparator,
 	DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu.jsx";
+import { BrandMark } from "@/components/custom/index.js";
+import { Text } from "@/components/ui/typography/Text.jsx";
 
 /**
  * Once i am confident with this component remove
@@ -84,7 +86,7 @@ const data = {
 		{
 			name: "Vertical Bottle Garden Planter",
 			icon: <PlantPot />,
-			generationId: "34877372-2406-40a5-a51b-728bb4fcf35e",
+			generationId: "862bfa95-cb61-4e00-a85d-ae4bce67ddd8",
 		},
 		{
 			name: "Bottle-Wood Desk Organizer",
@@ -98,29 +100,6 @@ const data = {
 		},
 	],
 };
-
-function BrandMark() {
-	return (
-		<span
-			aria-hidden="true"
-			className="flex aspect-square size-8 items-center justify-center rounded-lg bg-secondary text-foreground"
-		>
-			<svg
-				viewBox="0 0 24 24"
-				fill="none"
-				stroke="currentColor"
-				strokeWidth="1.8"
-				strokeLinecap="round"
-				strokeLinejoin="round"
-				className="size-5"
-			>
-				<path d="M12 20v-8" />
-				<path d="M12 13C5 13 4 7 4 4c6 0 10 3 8 9Z" />
-				<path d="M12 16c0-5 3-8 8-8 0 4-2 8-8 8Z" />
-			</svg>
-		</span>
-	);
-}
 
 export default function WorkspaceSidebar(props) {
 	const { pathname } = useLocation();
@@ -204,9 +183,7 @@ export default function WorkspaceSidebar(props) {
 				<SidebarGroup className="group-data-[collapsible=icon]:hidden">
 					<SidebarGroupLabel>Recent</SidebarGroupLabel>
 					{data.ideations.length === 0 ? (
-						<p className="px-2 text-sm text-muted-foreground">
-							Your ideations will appear here.
-						</p>
+						<Text>Your ideations will appear here.</Text>
 					) : (
 						<SidebarMenu>
 							{data.ideations.map((item) => {
@@ -252,7 +229,7 @@ export default function WorkspaceSidebar(props) {
 													<FolderIcon />
 													<span>View Ideation</span>
 												</DropdownMenuItem>
-												<DropdownMenuItem>
+												<DropdownMenuItem disabled>
 													<ArrowRightIcon />
 													<span>Share Ideation</span>
 												</DropdownMenuItem>

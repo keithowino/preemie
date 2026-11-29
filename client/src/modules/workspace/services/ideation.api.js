@@ -1,11 +1,44 @@
-import apiClient from "../../../platform/api/apiClient.js";
-import { ApiError } from "../../../platform/api/apiError.js";
+import { ApiError, request } from "@/platform/index.js";
 
 /**
 |--------------------------------------------------
 | Ideation API
 |--------------------------------------------------
 */
+
+/**
+|--------------------------------------------------
+| Response validation
+|--------------------------------------------------
+*/
+
+/**
+ * Extracts the data payload from a successful API response envelope.
+ *
+ * @param {object} payload - The server response envelope.
+ * @param {string} operation - The operation being performed.
+ * @returns {object} The response data.
+ * @throws {ApiError} When the response does not match the expected structure.
+ */
+function getResponseData(payload, operation) {
+	if (
+		payload?.success !== true ||
+		typeof payload?.data?.generationId !== "string" ||
+		payload.data.generationId.trim().length === 0 ||
+		!Array.isArray(payload?.data?.concepts)
+	) {
+		throw new ApiError(
+			`The server returned an invalid response during ${operation}.`,
+			{
+				status: payload.status,
+				code: "INVALID_RESPONSE",
+				details: null,
+			},
+		);
+	}
+
+	return payload.data;
+}
 
 /**
  * Creates and persists an ideation through the backend API.
@@ -20,26 +53,11 @@ import { ApiError } from "../../../platform/api/apiError.js";
  * @throws {ApiError} When the request fails or the response is invalid.
  */
 export async function createIdeation(input) {
-	const response = await apiClient.post("/ideations", input);
+	const response = await request.post("/ideations", input);
 
-	const payload = response.data;
+	const data = getResponseData(response, "idea generation");
 
-	if (
-		payload?.success !== true ||
-		typeof payload?.data?.generationId !== "string" ||
-		payload.data.generationId.trim().length === 0
-	) {
-		throw new ApiError(
-			"The server response did not contain a valid generation ID.",
-			{
-				status: response.status,
-				code: "INVALID_RESPONSE",
-				details: null,
-			},
-		);
-	}
-
-	return payload.data;
+	return data;
 }
 
 /**
@@ -50,26 +68,11 @@ export async function createIdeation(input) {
  * @throws {ApiError} When retrieval fails or the response is invalid.
  */
 export async function getIdeation(generationId) {
-	const response = await apiClient.get(
+	const response = await request.get(
 		`/ideations/${encodeURIComponent(generationId)}`,
 	);
 
-	const payload = response.data;
+	const data = getResponseData(response, "idea lookup");
 
-	if (
-		payload?.success !== true ||
-		typeof payload?.data?.generationId !== "string" ||
-		!Array.isArray(payload?.data?.concepts)
-	) {
-		throw new ApiError(
-			"The server response did not contain a valid ideation.",
-			{
-				status: response.status,
-				code: "INVALID_RESPONSE",
-				details: null,
-			},
-		);
-	}
-
-	return payload.data;
+	return data;
 }

@@ -37,7 +37,7 @@ const LoaderChild = ({
  * - component: as component loader
  * - or page: as page loader
  */
-const Loader = ({ className, msg = "Loading", type }) => {
+const Loader = ({ className, msg = "Loading...", type }) => {
 	let render;
 	let loadTypeStyles;
 	let wrapperClass;

@@ -30,7 +30,7 @@ export default function LibraryPage() {
 
 	return (
 		<>
-			<MetaDataInsert title={`Library | ${platform.name}`} />
+			<MetaDataInsert title="Library" />
 
 			<Container>
 				<Heading level={2}>Library</Heading>

@@ -1,4 +1,4 @@
-import { ApiError, request } from "../api/index.js";
+import { ApiError, request } from "@/platform/index.js";
 
 /**
 |--------------------------------------------------
