@@ -9,14 +9,14 @@ import { cn } from "@/lib/utils";
  * same — only the source of `status` changes.
  */
 const STATUS_TONE = {
-	online: "bg-emerald-500",
+	available: "bg-emerald-500",
 	away: "bg-amber-400",
 	busy: "bg-red-500",
 	offline: "bg-muted-foreground/50",
 };
 
 export const STATUS_OPTIONS = [
-	{ value: "online", label: "Online" },
+	{ value: "available", label: "Online" },
 	{ value: "away", label: "Away" },
 	{ value: "busy", label: "Do not disturb" },
 	{ value: "offline", label: "Appear offline" },

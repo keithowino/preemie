@@ -10,7 +10,7 @@ export function displayName(user) {
 	const first = user?.firstName?.trim();
 	const last = user?.lastName?.trim();
 	if (first && last) return `${first} ${last}`;
-	return first || user?.email || "Account";
+	return first || user?.email || "User";
 }
 
 export function getInitials(user) {

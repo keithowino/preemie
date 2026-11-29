@@ -1,6 +1,6 @@
 @baseUrl = http://localhost:5000/api/v1
 
-@accessTokenA = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiI2YWUwZDk1OGI0MmVhNzI5Yzk0NDA3OGUiLCJlbWFpbCI6ImRlc2lnbnNvbHV0aW9uczE2MjlAZ21haWwuY29tIiwic2lkIjoiNmIwOGE3YTcxYWRlOWZhYWMyM2JjZWYzIiwiaWF0IjoxNzk1NzI5MzE5LCJleHAiOjE3OTU4MTU3MTksImF1ZCI6InByZWVtaWUtdGhyZWUtY2xpZW50IiwiaXNzIjoicHJlZW1pZS10aHJlZSJ9.AvJTEvI3IMkHvzKL8QVwdClfFB5uhTjIQApoJLBicWk
+@accessTokenA = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiI2YWUwZDk1OGI0MmVhNzI5Yzk0NDA3OGUiLCJlbWFpbCI6ImRlc2lnbnNvbHV0aW9uczE2MjlAZ21haWwuY29tIiwic2lkIjoiNmIwYTk4OTJjNzExMmEwOGI4ODgwOGYwIiwiaWF0IjoxNzk1ODU2NTMwLCJleHAiOjE3OTU5NDI5MzAsImF1ZCI6InByZWVtaWUtdGhyZWUtY2xpZW50IiwiaXNzIjoicHJlZW1pZS10aHJlZSJ9.MceSgEvdFDU9XLbIm3uZyllRX2LjB05hw3UpDbh5vp0
 
 ### Upload an avatar
 
@@ -9,10 +9,10 @@ Authorization: Bearer {{accessTokenA}}
 Content-Type: multipart/form-data; boundary=----PreemieAvatarBoundary
 
 ------PreemieAvatarBoundary
-Content-Disposition: form-data; name="avatar"; filename="avatar.jpg"
-Content-Type: image/jpeg
+Content-Disposition: form-data; name="avatar"; filename="avatar.png"
+Content-Type: image/png
 
-< ../test-assets/avatar.jpg
+< ../test-assets/avatar-2.png
 ------PreemieAvatarBoundary--
 
 ### Set an external avatar URL
@@ -22,7 +22,7 @@ Authorization: Bearer {{accessTokenA}}
 Content-Type: application/json
 
 {
-    "url": "https://example.com/images/avatar.jpg"
+    "url": "https://img.freepik.com/premium-photo/male-female-profile-avatar-user-avatars-gender-icons_1020867-75532.jpg"
 }
 
 ### Reject an HTTP avatar URL

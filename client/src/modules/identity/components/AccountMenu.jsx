@@ -1,4 +1,3 @@
-import { useState } from "react";
 import { Link } from "react-router-dom";
 import {
 	CreditCardIcon,
@@ -45,27 +44,11 @@ import { displayName, getInitials, HoldToSignOut } from "../utils/index.js";
  * those.
  */
 export default function AccountMenu({ onSignOut }) {
-	const { user, updatePreferences, preferences } = useIdentity();
+	const { user, preferences, presence, updatePreferences, updatePresence } =
+		useIdentity();
 	const { theme } = useTheme();
-	// const { theme, setTheme } = useTheme();
 
-	// -----------------------------------------------------------------------
-	// Status
-	//
-	// TODO: Status is local state for now. When the backend exposes an endpoint similar to:
-	// `PATCH /auth/me { status }`, this could become something like:
-	//
-	//   const [status, setStatus] = useState(user.status ?? "online");
-	//   const setStatus = useCallback(async (next) => {
-	//     const previous = status;
-	//     setStatus(next);
-	//     try { await identity.updateMe({ status: next }); }
-	//     catch { setStatus(previous); notify.error("Couldn't update status."); }
-	//   }, [status]);
-	//
-	// The optimistic-update pattern is the same shape as the sessions page.
-	// -----------------------------------------------------------------------
-	const [status, setStatus] = useState("online");
+	const status = presence?.status ?? "online";
 
 	const initials = getInitials(user);
 
@@ -78,6 +61,16 @@ export default function AccountMenu({ onSignOut }) {
 			});
 		} catch (error) {
 			console.error("Failed to update theme preference:", error);
+		}
+	};
+
+	const handleStatusChange = async (nextStatus) => {
+		try {
+			await updatePresence({
+				status: nextStatus,
+			});
+		} catch (error) {
+			console.error("Failed to update presence status:", error);
 		}
 	};
 
@@ -144,8 +137,7 @@ export default function AccountMenu({ onSignOut }) {
 				{/* Status */}
 				<DropdownMenuRadioGroup
 					value={status}
-					onValueChange={setStatus}
-					disabled
+					onValueChange={handleStatusChange}
 				>
 					<DropdownMenuLabel>Status</DropdownMenuLabel>
 

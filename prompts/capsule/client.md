@@ -1303,11 +1303,11 @@ The current Stage 5 objectives can be organized into five implementation areas.
 
     Expose account-management operations and synchronize the authenticated user after successful updates.
 
-3. Step 3 — Integrate account preferences and theme
+3. Step 3 — Integrate account preferences and theme (covered)
 
     Load persisted preferences, reconcile them with the existing ThemeProvider, and support system theme locally.
 
-4. Step 4 — Implement ProfilePage
+4. Step 4 — Implement ProfilePage (covered)
 
     Introduce profile editing and avatar management.
 

@@ -102,7 +102,7 @@ export default function RegisterPage() {
 					// autoComplete="tel"
 					fieldName="phone"
 					form={form}
-					label="Phone"
+					label="Phone number"
 					// maxLength={30}
 					placeholder="+712345678"
 					type="tel"

@@ -113,6 +113,23 @@ export function IdentityProvider({ children }) {
 		}
 	}, [setTheme, synchronizeAccountState]);
 
+	/**
+	 * Retrieves the authenticated user's presence information.
+	 *
+	 * @returns {Promise<object>}
+	 */
+	const loadPresence = useCallback(async () => {
+		setIsLoadingPresence(true);
+
+		try {
+			const result = await identityService.getPresence();
+
+			return synchronizeAccountState("presence", result);
+		} finally {
+			setIsLoadingPresence(false);
+		}
+	}, [synchronizeAccountState]);
+
 	const restoreSession = useCallback(async () => {
 		setIsLoading(true);
 
@@ -141,7 +158,10 @@ export function IdentityProvider({ children }) {
 			 * Preference loading must not invalidate an otherwise valid
 			 * authenticated session if the preferences request fails.
 			 */
-			await loadPreferences().catch(() => null);
+			await Promise.all([
+				loadPreferences().catch(() => null),
+				loadPresence().catch(() => null),
+			]);
 		} catch (error) {
 			const status = error?.status ?? error?.response?.status;
 
@@ -160,7 +180,7 @@ export function IdentityProvider({ children }) {
 		} finally {
 			setIsLoading(false);
 		}
-	}, [loadPreferences]);
+	}, [loadPreferences, loadPresence]);
 
 	useEffect(() => {
 		restoreSession();
@@ -215,7 +235,10 @@ export function IdentityProvider({ children }) {
 				 * Load persisted preferences after authentication.
 				 * A preference-loading failure should not invalidate login.
 				 */
-				await loadPreferences().catch(() => null);
+				await Promise.all([
+					loadPreferences().catch(() => null),
+					loadPresence().catch(() => null),
+				]);
 
 				return authenticatedUser;
 			} catch (error) {
@@ -231,7 +254,7 @@ export function IdentityProvider({ children }) {
 				setIsLoading(false);
 			}
 		},
-		[loadPreferences],
+		[loadPreferences, loadPresence],
 	);
 
 	/**
@@ -382,23 +405,6 @@ export function IdentityProvider({ children }) {
 	| Presence management
 	|--------------------------------------------------
 	*/
-
-	/**
-	 * Retrieves the authenticated user's presence information.
-	 *
-	 * @returns {Promise<object>}
-	 */
-	const loadPresence = useCallback(async () => {
-		setIsLoadingPresence(true);
-
-		try {
-			const result = await identityService.getPresence();
-
-			return synchronizeAccountState("presence", result);
-		} finally {
-			setIsLoadingPresence(false);
-		}
-	}, [synchronizeAccountState]);
 
 	/**
 	 * Updates the authenticated user's presence information.
