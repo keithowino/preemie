@@ -1,11 +1,12 @@
 import { DNA, ThreeCircles } from "react-loader-spinner";
 import { Section } from "../section/index.js";
-import { cn } from "../../../index.js";
+import { cn } from "@/lib/utils.js";
+import { Text } from "@/components/ui/typography/Text.jsx";
 
 const LoaderChild = ({
 	as: Component,
 	className,
-	loaderClassName,
+	loaderClassName = { h: 30, w: 30 },
 	loadTypeStyles,
 	msg,
 	...props
@@ -20,13 +21,12 @@ const LoaderChild = ({
 			)}
 		>
 			<Component
-				visible={true}
-				height="80"
-				width="80"
+				height={loaderClassName.h}
+				width={loaderClassName.w}
 				wrapperStyle={{}}
 				{...props}
 			/>{" "}
-			{msg && <span>{msg}</span>}
+			{msg && <Text>{msg}</Text>}
 		</div>
 	);
 };

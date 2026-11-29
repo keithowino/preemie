@@ -192,7 +192,7 @@ We must secure the backend independently.
 
     One additional consideration: external image URLs can disappear, redirect or become unsafe. We should validate their format and restrict dangerous URL schemes.
 
-### Stage 5 — Frontend identity integration
+### Stage 5 — Frontend identity integration (covered)
 
 - Update IdentityProvider and identity services.
 - Implement profile editing.

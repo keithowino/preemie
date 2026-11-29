@@ -1311,15 +1311,15 @@ The current Stage 5 objectives can be organized into five implementation areas.
 
     Introduce profile editing and avatar management.
 
-5. Step 5 — Implement AccountSettingsPage
+5. Step 5 — Implement AccountSettingsPage (covered)
 
     Connect account settings to persisted preferences.
 
-6. Step 6 — Integrate presence and account menus
+6. Step 6 — Integrate presence and account menus (covered)
 
     Update AccountMenu and WorkspaceUserMenu to use the shared identity state.
 
-7. Step 7 — Frontend integration testing
+7. Step 7 — Frontend integration testing (covered)
 
     Verify persistence, synchronization, authentication behavior, error handling, and account isolation.
 

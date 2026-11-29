@@ -3,7 +3,7 @@ import { useForm } from "@tanstack/react-form";
 
 import { useIdentity } from "@/platform/index.js";
 
-import { Heading, MetaDataInsert, Section } from "@/lib/index.js";
+import { MetaDataInsert, Section } from "@/lib/index.js";
 import { Text } from "@/components/ui/typography/Text.jsx";
 import {
 	Field,
@@ -50,14 +50,12 @@ export default function ProfilePage() {
 
 	const [hasAvatarLoadError, setHasAvatarLoadError] = useState(false);
 
-	const avatarUrl = user?.avatar?.url ?? "";
-	const hasAvatar = Boolean(avatarUrl) && !hasAvatarLoadError;
+	const avatarUrl = !hasAvatarLoadError
+		? (user?.avatar?.url ?? "")
+		: undefined;
 
 	const isAvatarMutating =
 		isUploadingAvatar || isSavingAvatarUrl || isRemovingAvatar;
-
-	// const displayName =
-	// 	[user?.firstName, user?.lastName].filter(Boolean).join(" ") || "user";
 
 	/**
 	 * Keep the URL field synchronized with the saved avatar.
