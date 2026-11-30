@@ -1,19 +1,17 @@
-import { Link, useLocation } from "react-router-dom";
+import { useState } from "react";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import {
 	ArrowRightIcon,
 	ChevronRightIcon,
 	FolderIcon,
-	GalleryHorizontal,
 	Library,
 	MoreHorizontalIcon,
-	PlantPot,
 	Plus,
-	RobotArmIcon,
 	TerminalSquareIcon,
 	Trash2Icon,
 } from "lucide-react";
 
-import { platform } from "@/lib/index.js";
+import { Loader, platform } from "@/lib/index.js";
 
 import {
 	Sidebar,
@@ -47,6 +45,21 @@ import {
 } from "@/components/ui/dropdown-menu.jsx";
 import { BrandMark } from "@/components/custom/index.js";
 import { Text } from "@/components/ui/typography/Text.jsx";
+import { useRecentIdeations } from "@/hooks/useRecentIdeations.js";
+import { useDeleteIdeation } from "@/hooks/useDeleteIdeation.js";
+import { useNotify } from "@/platform/notifications/useNotify.js";
+
+import {
+	AlertDialog,
+	AlertDialogAction,
+	AlertDialogCancel,
+	AlertDialogContent,
+	AlertDialogDescription,
+	AlertDialogFooter,
+	AlertDialogHeader,
+	AlertDialogMedia,
+	AlertDialogTitle,
+} from "@/components/ui/alert-dialog.jsx";
 
 /**
  * Once i am confident with this component remove
@@ -81,29 +94,50 @@ const data = {
 			],
 		},
 	],
-	// Sample data
-	ideations: [
-		{
-			name: "Vertical Bottle Garden Planter",
-			icon: <PlantPot />,
-			generationId: "862bfa95-cb61-4e00-a85d-ae4bce67ddd8",
-		},
-		{
-			name: "Bottle-Wood Desk Organizer",
-			icon: <GalleryHorizontal />,
-			generationId: "edc2474c-6e04-4296-89d0-8a2c636cb62a",
-		},
-		{
-			name: "Alphie Solar Garden Beacon",
-			icon: <RobotArmIcon />,
-			generationId: "d7b4ef98-30bb-4d06-91d4-6e3f13137d69",
-		},
-	],
 };
 
 export default function WorkspaceSidebar(props) {
 	const { pathname } = useLocation();
 	const { isMobile } = useSidebar();
+
+	const { ideations, isLoading, isError } = useRecentIdeations();
+
+	const navigate = useNavigate();
+	const notify = useNotify();
+
+	const [selectedIdeation, setSelectedIdeation] = useState(null);
+
+	const deleteIdeationMutation = useDeleteIdeation();
+
+	async function handleDeleteIdeation() {
+		if (!selectedIdeation || deleteIdeationMutation.isPending) {
+			return;
+		}
+
+		const { generationId, title } = selectedIdeation;
+
+		try {
+			await deleteIdeationMutation.mutateAsync(generationId);
+
+			setSelectedIdeation(null);
+
+			notify.success("Ideation deleted successfully.", {
+				description: `"${title}" has been removed from your library.`,
+			});
+
+			// Leave the deleted generation's page if it is currently open.
+			const deletedPath = `/ideas/${encodeURIComponent(generationId)}`;
+
+			if (pathname === deletedPath) {
+				navigate("/library", { replace: true });
+			}
+		} catch (error) {
+			notify.error("Unable to delete ideation.", {
+				description:
+					error?.message || "Something went wrong. Please try again.",
+			});
+		}
+	}
 
 	return (
 		<Sidebar collapsible="icon" {...props}>
@@ -178,80 +212,117 @@ export default function WorkspaceSidebar(props) {
 						))}
 					</SidebarMenu>
 				</SidebarGroup>
-
 				{/* Hidden when collapsed to icons */}
 				<SidebarGroup className="group-data-[collapsible=icon]:hidden">
 					<SidebarGroupLabel>Recent</SidebarGroupLabel>
-					{data.ideations.length === 0 ? (
-						<Text>Your ideations will appear here.</Text>
-					) : (
-						<SidebarMenu>
-							{data.ideations.map((item) => {
-								const to = `/ideas/${encodeURIComponent(item.generationId)}`;
 
-								return (
-									<SidebarMenuItem key={item.generationId}>
-										<SidebarMenuButton
-											isActive={pathname === to}
-											render={<Link to={to} />}
+					<div className="text-center">
+						{isLoading && ideations.length === 0 ? (
+							<Loader msg="Loading recent ideations..." />
+						) : isError && ideations.length === 0 ? (
+							<Text>Unable to load recent ideations.</Text>
+						) : ideations.length === 0 ? (
+							<Text>Your ideations will appear here.</Text>
+						) : (
+							<SidebarMenu>
+								{ideations.map((item) => {
+									const to = `/ideas/${encodeURIComponent(item.generationId)}`;
+
+									return (
+										<SidebarMenuItem
+											key={item.generationId}
 										>
-											{item.icon}
-											<span className="truncate">
-												{item.name}
-											</span>
-										</SidebarMenuButton>
-										<DropdownMenu>
-											<DropdownMenuTrigger
-												render={
-													<SidebarMenuAction
-														showOnHover
-														className="aria-expanded:bg-muted"
-													/>
-												}
+											<SidebarMenuButton
+												isActive={pathname === to}
+												render={<Link to={to} />}
 											>
-												<MoreHorizontalIcon />
-												<span className="sr-only">
-													More
+												<FolderIcon />
+												<span
+													className="truncate"
+													title={item.title}
+												>
+													{item.title}
 												</span>
-											</DropdownMenuTrigger>
-											<DropdownMenuContent
-												className="w-fit"
-												side={
-													isMobile
-														? "bottom"
-														: "right"
-												}
-												align={
-													isMobile ? "end" : "start"
-												}
-											>
-												<DropdownMenuItem>
-													<FolderIcon />
-													<span>View Ideation</span>
-												</DropdownMenuItem>
-												<DropdownMenuItem disabled>
-													<ArrowRightIcon />
-													<span>Share Ideation</span>
-												</DropdownMenuItem>
-												<DropdownMenuSeparator />
-												<DropdownMenuItem variant="destructive">
-													<Trash2Icon />
-													<span>Delete Ideation</span>
-												</DropdownMenuItem>
-											</DropdownMenuContent>
-										</DropdownMenu>
-									</SidebarMenuItem>
-								);
-							})}
-							<SidebarMenuItem>
-								<SidebarMenuButton className="text-sidebar-foreground/70">
-									<MoreHorizontalIcon className="text-sidebar-foreground/70" />
-									<span>More</span>
-								</SidebarMenuButton>
-							</SidebarMenuItem>
-						</SidebarMenu>
-					)}
+											</SidebarMenuButton>
+
+											<DropdownMenu>
+												<DropdownMenuTrigger
+													render={
+														<SidebarMenuAction
+															showOnHover
+															className="aria-expanded:bg-muted"
+														/>
+													}
+												>
+													<MoreHorizontalIcon />
+													<span className="sr-only">
+														More
+													</span>
+												</DropdownMenuTrigger>
+
+												<DropdownMenuContent
+													className="w-fit"
+													side={
+														isMobile
+															? "bottom"
+															: "right"
+													}
+													align={
+														isMobile
+															? "end"
+															: "start"
+													}
+												>
+													<DropdownMenuItem
+														onClick={() =>
+															navigate(to)
+														}
+													>
+														<FolderIcon />
+														<span>
+															View Ideation
+														</span>
+													</DropdownMenuItem>
+
+													<DropdownMenuItem disabled>
+														<ArrowRightIcon />
+														<span>
+															Share Ideation
+														</span>
+													</DropdownMenuItem>
+
+													<DropdownMenuSeparator />
+
+													<DropdownMenuItem
+														variant="destructive"
+														onClick={() =>
+															setSelectedIdeation(
+																item,
+															)
+														}
+													>
+														<Trash2Icon />
+														<span>
+															Delete Ideation
+														</span>
+													</DropdownMenuItem>
+												</DropdownMenuContent>
+											</DropdownMenu>
+										</SidebarMenuItem>
+									);
+								})}
+
+								<SidebarMenuItem>
+									<SidebarMenuButton className="text-sidebar-foreground/70">
+										<MoreHorizontalIcon className="text-sidebar-foreground/70" />
+										<span>More</span>
+									</SidebarMenuButton>
+								</SidebarMenuItem>
+							</SidebarMenu>
+						)}
+					</div>
 				</SidebarGroup>
+				;
 			</SidebarContent>
 
 			<SidebarFooter>
@@ -259,6 +330,50 @@ export default function WorkspaceSidebar(props) {
 			</SidebarFooter>
 
 			<SidebarRail />
+			<AlertDialog
+				open={Boolean(selectedIdeation)}
+				onOpenChange={(open) => {
+					if (!open && !deleteIdeationMutation.isPending) {
+						setSelectedIdeation(null);
+					}
+				}}
+			>
+				<AlertDialogContent size="sm">
+					<AlertDialogHeader>
+						<AlertDialogMedia className="bg-destructive/10 text-destructive dark:bg-destructive/20 dark:text-destructive">
+							<Trash2Icon />
+						</AlertDialogMedia>
+
+						<AlertDialogTitle>
+							Delete this ideation?
+						</AlertDialogTitle>
+
+						<AlertDialogDescription>
+							This will permanently delete{" "}
+							<strong>{selectedIdeation?.title}</strong> and its
+							generated concepts. This action cannot be undone.
+						</AlertDialogDescription>
+					</AlertDialogHeader>
+
+					<AlertDialogFooter>
+						<AlertDialogCancel
+							disabled={deleteIdeationMutation.isPending}
+						>
+							Cancel
+						</AlertDialogCancel>
+
+						<AlertDialogAction
+							variant="destructive"
+							disabled={deleteIdeationMutation.isPending}
+							onClick={handleDeleteIdeation}
+						>
+							{deleteIdeationMutation.isPending
+								? "Deleting..."
+								: "Delete Ideation"}
+						</AlertDialogAction>
+					</AlertDialogFooter>
+				</AlertDialogContent>
+			</AlertDialog>
 		</Sidebar>
 	);
 }

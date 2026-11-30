@@ -7,13 +7,7 @@ import { ApiError, request } from "@/platform/index.js";
 */
 
 /**
-|--------------------------------------------------
-| Response validation
-|--------------------------------------------------
-*/
-
-/**
- * Extracts the data payload from a successful API response envelope.
+ * Extracts a successful API response payload.
  *
  * @param {object} payload - The server response envelope.
  * @param {string} operation - The operation being performed.
@@ -21,12 +15,7 @@ import { ApiError, request } from "@/platform/index.js";
  * @throws {ApiError} When the response does not match the expected structure.
  */
 function getResponseData(payload, operation) {
-	if (
-		payload?.success !== true ||
-		typeof payload?.data?.generationId !== "string" ||
-		payload.data.generationId.trim().length === 0 ||
-		!Array.isArray(payload?.data?.concepts)
-	) {
+	if (payload?.success !== true) {
 		throw new ApiError(
 			`The server returned an invalid response during ${operation}.`,
 			{
@@ -41,7 +30,32 @@ function getResponseData(payload, operation) {
 }
 
 /**
- * Creates and persists an ideation through the backend API.
+ * Validates an individual generation response.
+ */
+function validateGeneration(payload, operation) {
+	const data = getResponseData(payload, operation);
+
+	if (
+		!data ||
+		typeof data.generationId !== "string" ||
+		data.generationId.trim().length === 0 ||
+		!Array.isArray(data.concepts)
+	) {
+		throw new ApiError(
+			`The server returned invalid generation data during ${operation}.`,
+			{
+				status: payload?.status,
+				code: "INVALID_RESPONSE",
+				details: null,
+			},
+		);
+	}
+
+	return data;
+}
+
+/**
+ * Creates and persists an ideation.
  *
  * @param {{
  *   materials: Array<object>,
@@ -55,9 +69,7 @@ function getResponseData(payload, operation) {
 export async function createIdeation(input) {
 	const response = await request.post("/ideations", input);
 
-	const data = getResponseData(response, "idea generation");
-
-	return data;
+	return validateGeneration(response, "idea generation");
 }
 
 /**
@@ -72,7 +84,61 @@ export async function getIdeation(generationId) {
 		`/ideations/${encodeURIComponent(generationId)}`,
 	);
 
-	const data = getResponseData(response, "idea lookup");
+	return validateGeneration(response, "idea lookup");
+}
+
+/**
+ * Retrieves the authenticated user's persisted ideations.
+ *
+ * @param {{page?: number, limit?: number}} params
+ * @returns {Promise<{items: Array<object>, pagination: object}>}
+ */
+export async function listIdeations({ page = 1, limit = 10 } = {}) {
+	const response = await request.get("/ideations", {
+		params: { page, limit },
+	});
+
+	const data = getResponseData(response, "ideation listing");
+
+	if (
+		!data ||
+		!Array.isArray(data.items) ||
+		!data.pagination ||
+		typeof data.pagination !== "object"
+	) {
+		throw new ApiError("The server returned an invalid ideation listing.", {
+			status: response?.status,
+			code: "INVALID_RESPONSE",
+			details: null,
+		});
+	}
+
+	return data;
+}
+
+/**
+ * Deletes a generation belonging to the authenticated user.
+ *
+ * @param {string} generationId
+ * @returns {Promise<null>}
+ */
+export async function deleteIdeation(generationId) {
+	const response = await request.delete(
+		`/ideations/${encodeURIComponent(generationId)}`,
+	);
+
+	const data = getResponseData(response, "ideation deletion");
+
+	if (data !== null) {
+		throw new ApiError(
+			"The server returned an invalid deletion response.",
+			{
+				status: response?.status,
+				code: "INVALID_RESPONSE",
+				details: null,
+			},
+		);
+	}
 
 	return data;
 }

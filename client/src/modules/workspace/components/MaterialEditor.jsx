@@ -77,7 +77,7 @@ export default function MaterialEditor({ form }) {
 											>
 												<Button
 													type="button"
-													variant="primary"
+													// variant="secondary"
 													size="sm"
 													onClick={() =>
 														materialsField.removeValue(

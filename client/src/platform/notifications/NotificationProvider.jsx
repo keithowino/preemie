@@ -12,7 +12,7 @@ const DEFAULT_DURATIONS = {
 	info: 5000,
 	success: 4000,
 	warning: 7000,
-	error: 8000,
+	error: 16000,
 };
 
 /** Absolute bounds so a caller can't accidentally create a stuck or invisible toast. */

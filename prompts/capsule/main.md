@@ -201,7 +201,7 @@ We must secure the backend independently.
 - Connect status selection to the backend.
 - Update AccountMenu and WorkspaceUserMenu.
 
-### Stage 6 — Workspace ownership integration
+### Stage 6 — Workspace ownership integration (covered)
 
 - Replace sample sidebar ideations with actual user generations.
 - Implement personal generation listing.
@@ -210,7 +210,7 @@ We must secure the backend independently.
 - Connect the Library page to the authenticated user's resources.
 - Implement appropriate workspace navigation.
 
-### Stage 7 — REST and frontend integration testing
+### Stage 7 — REST and frontend integration testing (covered)
 
 - Test authenticated generation creation.
 - Test owner-only retrieval.
@@ -220,7 +220,7 @@ We must secure the backend independently.
 - Test theme and status persistence.
 - Test unauthorized requests and expired sessions.
 
-### Stage 8 — Documentation and completion
+### Stage 8 — Documentation and completion (covered)
 
 - Update API documentation.
 - Update architecture documentation.

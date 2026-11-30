@@ -146,6 +146,8 @@ export const ideationConceptSchema = z.object({
 */
 export const ideationGenerationOutputSchema = z
 	.object({
+		title: z.string().trim().min(1).max(100),
+
 		concepts: z
 			.array(ideationConceptSchema)
 			.length(3)

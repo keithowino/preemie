@@ -20,6 +20,8 @@ import { Text } from "@/components/ui/typography/Text.jsx";
 
 import { createIdeation } from "../services/index.js";
 import { formSchema } from "../validators/ideationFormSchema.js";
+import { useQueryClient } from "@tanstack/react-query";
+import { ideationQueryKeys } from "@/hooks/useRecentIdeations.js";
 
 const EMPTY_MATERIAL = {
 	name: "",
@@ -42,6 +44,7 @@ const INITIAL_VALUES = {
 
 export default function HomePage() {
 	const navigate = useNavigate();
+	const queryClient = useQueryClient();
 	const [selectedExampleId, setSelectedExampleId] = useState(null);
 
 	/**
@@ -105,6 +108,11 @@ export default function HomePage() {
 
 			try {
 				const ideation = await createIdeation(input);
+
+				/** Refresh persisted ideations across the workspace. */
+				await queryClient.invalidateQueries({
+					queryKey: ideationQueryKeys.lists(),
+				});
 
 				navigate(`/ideas/${encodeURIComponent(ideation.generationId)}`);
 			} catch (error) {

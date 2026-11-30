@@ -125,12 +125,16 @@ const conceptOutputJsonSchema = {
 const ideationOutputJsonSchema = {
 	type: "OBJECT",
 	properties: {
+		title: {
+			type: "STRING",
+		},
+
 		concepts: {
 			type: "ARRAY",
 			items: conceptOutputJsonSchema,
 		},
 	},
-	required: ["concepts"],
+	required: ["title", "concepts"],
 };
 
 /**
@@ -144,6 +148,20 @@ You are the concept-generation engine for Preemie.
 Generate exactly three practical, clearly differentiated concepts from the
 user's supplied materials and constraints.
 
+GENERATION TITLE:
+- Generate one concise title representing the overall ideation.
+- The title must summarize the user's materials, intended goal, or
+  overarching project direction where applicable.
+- The title must describe the generation as a whole, not just one of
+  its three concepts.
+- Prefer clear, descriptive wording over generic titles.
+- Keep the title under 100 characters.
+- Do not include quotation marks, numbering, or Markdown formatting.
+- Do not include dates, generation IDs, or artificial uniqueness suffixes.
+- The title should remain meaningful even when viewed independently
+  of the generated concepts.
+
+CONCEPT REQUIREMENTS:
 The concepts must use these types exactly once each:
 1. REPURPOSE: use available materials for a different purpose.
 2. IMPROVEMENT: improve an existing product, process, or use of materials.
@@ -231,13 +249,23 @@ GENERAL:
 */
 function createPrompt(input) {
 	return `
-Generate exactly three concepts from the following user input.
+Generate one overall title and exactly three concepts from the following user input.
 
 USER INPUT:
 ${JSON.stringify(input, null, 2)}
 
-Return a JSON object with a "concepts" array containing exactly three
-concepts: one REPURPOSE, one IMPROVEMENT, and one NOVEL_INVENTION.
+Return a JSON object containing:
+- "title": a concise title representing the complete ideation.
+- "concepts": an array containing exactly three concepts:
+  one REPURPOSE, one IMPROVEMENT, and one NOVEL_INVENTION.
+
+TITLE REQUIREMENTS:
+- Describe the overall ideation, not an individual concept.
+- Reflect the supplied materials and intended goal where applicable.
+- Keep the title under 100 characters.
+- Use clear, descriptive wording.
+- Do not include quotation marks, numbering, Markdown, dates,
+  generation IDs, or artificial uniqueness suffixes.
 
 Follow the configured JSON schema for every field and nested structure.
 
@@ -253,6 +281,7 @@ For every concept:
 
 Use an array for billOfMaterials and an object containing tools and steps
 for buildPlan. Include feasibility, complexity, assumptions, and tests.
+
 Return JSON only.
 `;
 }

@@ -35,6 +35,8 @@ export function createIdeationService({ provider, repository }) {
 				{
 					generationId: randomUUID(),
 
+					title: generation.title,
+
 					input: {
 						materials: input.materials,
 						constraints: input.constraints ?? {},

@@ -31,7 +31,8 @@ export default function ToastViewport({
 			aria-live="polite"
 			aria-relevant="additions"
 			aria-label="Notifications"
-			className="pointer-events-none fixed inset-x-3 bottom-3 z-50 flex flex-col gap-2 sm:inset-x-auto sm:right-4 sm:top-4 sm:bottom-auto sm:w-full sm:max-w-sm"
+			className="pointer-events-none fixed inset-x-3 bottom-3 flex flex-col gap-2 sm:inset-x-auto sm:right-4 sm:top-4 sm:bottom-auto sm:w-full sm:max-w-sm"
+			style={{ zIndex: 60 }}
 		>
 			{toasts.map((toast) => (
 				<Toast

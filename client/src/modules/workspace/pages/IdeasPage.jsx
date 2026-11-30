@@ -259,7 +259,7 @@ export default function IdeasPage() {
 			<Container>
 				<Section className="mt-8">
 					<Heading level={2} className="mt-6">
-						Your ideas
+						{ideation?.title}
 					</Heading>
 
 					<Text className="mt-3 max-w-3xl">

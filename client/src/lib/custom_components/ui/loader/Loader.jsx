@@ -6,7 +6,7 @@ import { Text } from "@/components/ui/typography/Text.jsx";
 const LoaderChild = ({
 	as: Component,
 	className,
-	loaderClassName = { h: 30, w: 30 },
+	loaderClassName,
 	loadTypeStyles,
 	msg,
 	...props
@@ -20,12 +20,7 @@ const LoaderChild = ({
 				className,
 			)}
 		>
-			<Component
-				height={loaderClassName.h}
-				width={loaderClassName.w}
-				wrapperStyle={{}}
-				{...props}
-			/>{" "}
+			<Component height={25} width={25} {...props} />{" "}
 			{msg && <Text>{msg}</Text>}
 		</div>
 	);
@@ -37,7 +32,7 @@ const LoaderChild = ({
  * - component: as component loader
  * - or page: as page loader
  */
-const Loader = ({ className, msg = "Loading...", type }) => {
+const Loader = ({ className, msg = "Loading...", type = "inline" }) => {
 	let render;
 	let loadTypeStyles;
 	let wrapperClass;
@@ -74,7 +69,6 @@ const Loader = ({ className, msg = "Loading...", type }) => {
 			{render === "inline" && (
 				<LoaderChild
 					as={ThreeCircles}
-					// loadTypeStyles={loadTypeStyles}
 					msg={msg}
 					ariaLabel={aria_label}
 				/>

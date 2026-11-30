@@ -260,10 +260,18 @@ const ideationSchema = new Schema(
 			required: true,
 			immutable: true,
 		},
+
 		generationId: {
 			type: String,
 			required: true,
 			immutable: true,
+		},
+
+		title: {
+			type: String,
+			required: true,
+			trim: true,
+			maxlength: 100,
 		},
 
 		input: {
